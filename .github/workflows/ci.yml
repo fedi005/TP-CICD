@@ -1,19 +1,53 @@
-name: CI Pipeline
+name: Pipeline CI/CD complet
 
-on: [push]
+on:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
+    name: Build
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v3
-      - run: echo "Build du projet"
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Créer un fichier de build
+        run: |
+          mkdir build
+          echo "Build terminé avec succès" > build/app.txt
+
+      - name: Envoyer l'artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: build/
 
   test:
+    name: Test
     runs-on: ubuntu-latest
     needs: build
-
     steps:
-      - uses: actions/checkout@v3
-      - run: echo "Execution des tests"
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Télécharger l'artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-files
+          path: build/
+
+      - name: Vérifier le fichier
+        run: |
+          cat build/app.txt
+          echo "Tests terminés avec succès"
+
+  deploy:
+    name: Déploiement simulé
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Déploiement
+        run: echo "Déploiement simulé terminé avec succès"
